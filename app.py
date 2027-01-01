@@ -15,16 +15,25 @@ st.set_page_config(page_title="AgriAlert | Rwanda maize early warning", page_ico
 
 st.markdown("""
 <style>
-    .stApp { background: #f5f7f2; }
-    [data-testid="stHeader"] { background: rgba(245,247,242,.9); }
-    .block-container { max-width: 1440px; padding-top: 2rem; padding-bottom: 3rem; }
-    h1, h2, h3 { color: #193b2b; letter-spacing: -.025em; }
-    [data-testid="stMetric"] { background: #ffffff; border: 1px solid #e1e8df; padding: 1rem 1.1rem; border-radius: 12px; }
-    [data-testid="stMetricLabel"] { color: #607168; }
-    [data-testid="stMetricValue"] { color: #193b2b; }
-    [data-testid="stSidebar"] { background: #edf2eb; }
-    .stTabs [data-baseweb="tab-list"] { gap: 1.2rem; border-bottom: 1px solid #d8e1d7; }
-    .stTabs [data-baseweb="tab"] { height: 3rem; }
+    .stApp { background: #f4f7f4; }
+    [data-testid="stHeader"] { background: rgba(244,247,244,.92); }
+    .block-container { max-width: 1320px; padding: 1.5rem 2rem 3rem; }
+    h1, h2, h3 { color: #18372b; letter-spacing: -.025em; }
+    h2 { margin-top: 1.35rem; }
+    [data-testid="stMetric"] { background: #fff; border: 1px solid #dce6df; padding: 1.1rem 1.2rem; border-radius: 14px; box-shadow: 0 2px 8px rgba(24,55,43,.035); min-height: 112px; }
+    [data-testid="stMetricLabel"] { color: #5d7167; font-size: .88rem; }
+    [data-testid="stMetricValue"] { color: #18372b; font-weight: 650; }
+    [data-testid="stSidebar"] { background: #eaf0eb; border-right: 1px solid #dce6df; }
+    [data-testid="stSidebar"] h2 { font-size: 1.1rem; }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color: #5d7167; }
+    .stTabs [data-baseweb="tab-list"] { gap: .35rem; border-bottom: 1px solid #d8e1d7; }
+    .stTabs [data-baseweb="tab"] { height: 3.15rem; padding: 0 1rem; }
+    .agri-hero { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; padding:1.65rem 2rem; margin:0 0 1.15rem; border-radius:20px; color:#fff; background:linear-gradient(115deg,#173c2d 0%,#286447 72%,#397755 100%); box-shadow:0 8px 24px rgba(23,60,45,.12); }
+    .agri-eyebrow { color:#c8e0d0; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+    .agri-title { margin:.25rem 0 .12rem; color:#fff; font-size:2.1rem; line-height:1.15; font-weight:750; letter-spacing:-.04em; }
+    .agri-subtitle { color:#e2eee6; font-size:1rem; }
+    .agri-pill { white-space:nowrap; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.1); border-radius:999px; padding:.55rem .85rem; color:#fff; font-size:.77rem; font-weight:650; letter-spacing:.03em; }
+    @media (max-width:700px) { .agri-hero { align-items:flex-start; flex-direction:column; padding:1.3rem; } .agri-pill { white-space:normal; } .block-container { padding-left:1rem; padding-right:1rem; } }
 </style>
 """, unsafe_allow_html=True)
 
@@ -148,19 +157,28 @@ def fit_model(data):
 data = make_data()
 model, scored, features = fit_model(data)
 
-st.title("AgriAlert")
-st.caption("EARLY WARNING & ADVISORY  |  Rwanda district demonstration  |  Maize")
+st.markdown("""
+<section class="agri-hero">
+  <div>
+    <div class="agri-eyebrow">Rwanda | Maize | Climate risk monitoring</div>
+    <div class="agri-title">AgriAlert</div>
+    <div class="agri-subtitle">District-level early warning and advisory workflow</div>
+  </div>
+  <div class="agri-pill">Prototype demonstration</div>
+</section>
+""", unsafe_allow_html=True)
 with st.sidebar:
-    st.header("Pilot scenario")
-    province = st.selectbox("Province / City", list(RWANDA_DISTRICTS), index=1)
+    st.header("Pilot settings")
+    province = st.selectbox("Province or city", list(RWANDA_DISTRICTS), index=1)
     district = st.selectbox("District", RWANDA_DISTRICTS[province], index=RWANDA_DISTRICTS[province].index("Nyagatare") if province == "Eastern Province" else 0)
-    st.caption("District names are real administrative areas. Farmer and environmental records are generated for this demonstration.")
-    st.write("**Crop:** Maize")
-    st.write("**Risks:** flowering-stage drought; fall armyworm-like pest reports")
-    st.write("**Records:** 300 fictional plots per district, per season")
-    st.write("**Split:** latest two seasons held out")
+    st.caption("District boundaries follow Rwanda's real administrative areas. Records are generated for demonstration.")
     st.divider()
-    st.write("Alerts are simulated. No phone numbers, SMS, or voice calls are used.")
+    st.markdown("**Crop**  \nMaize")
+    st.markdown("**Risks**  \nFlowering-stage drought and pest reports")
+    st.markdown("**Scenario scale**  \n300 plots per district, per season")
+    st.markdown("**Evaluation**  \nTwo latest seasons held out")
+    st.divider()
+    st.caption("Alert delivery is not connected. No messages are sent.")
 
 daily = make_daily_weather(district)
 latest = int(scored.season.max())
@@ -169,7 +187,7 @@ district_scored = scored[scored.district == district].copy()
 current = district_scored[district_scored.season == latest].copy()
 high = current[current.risk_score >= .58].copy()
 
-tab1, tab2, tab3, tab4 = st.tabs(["Risk dashboard", "Alert review queue", "Model evaluation", "Data & assumptions"])
+tab1, tab2, tab3, tab4 = st.tabs(["District overview", "Alert review", "Model evaluation", "Data notes"])
 with tab1:
     st.subheader("Rwanda district map")
     st.caption(f"Selected district: {district}, {province}. District boundaries are real; generated farm records are not mapped as real locations.")
@@ -227,16 +245,16 @@ with tab1:
     st.caption("District boundaries: National Institute of Statistics of Rwanda (NISR), District Boundary 2022. Demonstration records are not spatially located.")
     col1, col2, col3 = st.columns(3)
     col1.metric("Held-out season", f"{latest}")
-    col2.metric("Plots in selected district", f"{len(current):,}")
-    col3.metric("High drought-risk alerts", f"{len(high):,}")
+    col2.metric("District plots", f"{len(current):,}")
+    col3.metric("High-risk alerts", f"{len(high):,}")
     col4, col5, col6 = st.columns(3)
     col4.metric("Pest reports", f"{current.pest_report.sum():,}")
-    col5.metric("Observed drought rate", f"{current.drought_risk.mean():.1%}")
-    col6.metric("Flowering rain (mm)", f"{current.flowering_rain_mm.mean():.0f}")
-    st.caption(f"{district} demonstration results · {len(district_history):,} plots across 8 seasons · headline counts show held-out season {latest}.")
+    col5.metric("Drought rate", f"{current.drought_risk.mean():.1%}")
+    col6.metric("Rainfall (mm)", f"{current.flowering_rain_mm.mean():.0f}")
+    st.caption(f"{district} demonstration results | {len(district_history):,} plots across 8 seasons | headline counts show held-out season {latest}.")
     a, b = st.columns(2)
     with a:
-        st.subheader(f"{district} risk distribution")
+        st.subheader("Risk levels")
         risk_bins = pd.cut(
             current["risk_score"],
             bins=[0, .2, .4, .58, .8, 1.000001],
@@ -244,9 +262,25 @@ with tab1:
             include_lowest=True,
         )
         risk_counts = risk_bins.value_counts(sort=False).rename_axis("Risk band").to_frame("Plots")
-        st.bar_chart(risk_counts, y="Plots", color="#397755")
+        fig, ax = plt.subplots(figsize=(7, 4.1), dpi=130)
+        bars = ax.barh(risk_counts.index.astype(str), risk_counts["Plots"], color="#397755", height=.58)
+        ax.set_xlabel("Plots", color="#5d7167")
+        ax.set_xlim(0, max(1, int(risk_counts["Plots"].max() * 1.18)))
+        ax.xaxis.grid(True, color="#e6ece7", linewidth=.8)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.spines["bottom"].set_color("#dce6df")
+        ax.tick_params(axis="y", length=0, colors="#40564a")
+        ax.tick_params(axis="x", colors="#607168")
+        ax.set_facecolor("#ffffff")
+        fig.patch.set_facecolor("#ffffff")
+        for bar in bars:
+            ax.text(bar.get_width() + max(1, ax.get_xlim()[1] * .015), bar.get_y() + bar.get_height() / 2, f"{int(bar.get_width())}", va="center", color="#40564a", fontsize=9)
+        fig.tight_layout()
+        st.pyplot(fig, width="stretch")
+        plt.close(fig)
     with b:
-        st.subheader(f"{district} yield scenario by season")
+        st.subheader("Yield by season")
         st.line_chart(district_history.groupby("season").yield_t_ha.mean())
 
 with tab2:
